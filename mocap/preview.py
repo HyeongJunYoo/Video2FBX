@@ -147,6 +147,7 @@ class VideoPreview(QWidget):
         self.points = np.empty((0, 70, 2))
         self.timestamps = np.empty(0)
         self.source_size = (1, 1)
+        self.joints = {}
         self.index = 0
         self.requested = -1
         self.show_skeleton = True
@@ -172,6 +173,10 @@ class VideoPreview(QWidget):
             self.timestamps = data['timestamps'].copy()
             video_times = data['video_timestamps'].copy() if 'video_timestamps' in data else self.timestamps
             self.fps = float(data['fps'])
+            # 3D joints per export space; results made before the 3D preview have none.
+            self.joints = {space: data[key].astype(np.float64) for space in ('global', 'camera')
+                           if (key := 'joints_' + space) in data.files
+                           and data[key].shape == (len(self.timestamps), 77, 3) and np.isfinite(data[key]).all()}
         soma = metadata.get('keypoint_format') == 'soma77'
         self.links = SOMA_LINKS if soma else BODY_LINKS
         self.sides = SIDES['soma' if soma else 'body']
@@ -233,6 +238,7 @@ class VideoPreview(QWidget):
         self.bounds = (0, 0)
         self.points = np.empty((0, 70, 2))
         self.timestamps = np.empty(0)
+        self.joints = {}
         self.index, self.requested = 0, -1
         self.update()
 

@@ -15,7 +15,7 @@ from PySide6.QtGui import QDesktopServices, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QPlainTextEdit,
     QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPushButton, QSplitter, QStackedWidget,
-    QVBoxLayout, QWidget,
+    QToolButton, QVBoxLayout, QWidget,
 )
 
 from . import theme
@@ -23,12 +23,13 @@ from .app_worker import EVENT_PREFIX, ROOT
 from .job_lock import job_lock, JobBusyError
 from .ui_messages import error_summary
 from .preview import VideoPreview
+from .motion_view import MotionView
 from .download import validate_url
 from .history import (HistoryStore, KIND_LABELS, effective_state, has_analysis, read_json,
                       read_record, source_problem, state_label, validate_source,
                       GEM_BACKEND, GEM_ANALYSIS_STAGES, GEM_POSTPROCESS_STAGES, PERSON_STAGES, EXPORT_STAGES, analysis_backend, preview_file)
 from . import postprocess_cache
-from .export_dialog import ExportDialog
+from .export_dialog import ExportDialog, SPACES, SPACE_ICONS
 from .library_widgets import ElidedLabel, LibraryRow, ThumbnailLoader, TONES
 from .person_widgets import PersonCanvas, PersonChips
 from .stage_widgets import Floating, ProgressRing, Stage, deck
@@ -996,6 +997,21 @@ class MocapWindow(QMainWindow):
         self.preview.playingChanged.connect(
             lambda playing: self.play_button.setIcon(theme.icon('pause' if playing else 'play', theme.PLAY_INK, 20)))
         self.preview.failed.connect(self._preview_error)
+        self.motion_view = MotionView()
+        self.preview.frameChanged.connect(self.motion_view.set_frame)
+        # The 3D view sits beside the video so both can be compared frame by frame.
+        self.views = QWidget()
+        row = QHBoxLayout(self.views)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        row.addWidget(self.preview, 1)
+        row.addWidget(self.motion_view, 1)
+        self.space_button = QToolButton()
+        self.space_button.setObjectName('quiet')
+        self.space_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.space_button.clicked.connect(lambda: self._show_space('camera' if self.motion_view.space == 'global' else 'global'))
+        self.space_button.hide()
+        self._show_space('global')
         self.time_label = label('', 'num')
         self.time_label.setWordWrap(False)
         self.preview_speed = menu_button('Playback speed', SPEEDS, self._set_speed)
@@ -1021,12 +1037,27 @@ class MocapWindow(QMainWindow):
         self.export_button.setIcon(theme.icon('export', theme.ON_ACCENT))
         self.export_button.setToolTip('Save as FBX (Ctrl+S)')
         self.export_button.setShortcut(QKeySequence(QKeySequence.StandardKey.Save))
-        self.preview_page = self._page(self.preview, self.slider, times, deck(
-            [self.skeleton, self.postprocess_toggle],
+        self.preview_page = self._page(self.views, self.slider, times, deck(
+            [self.skeleton, self.postprocess_toggle, self.space_button],
             [self.preview_speed, tool('prev', 'Previous frame (←)', lambda: self.preview.step(-1)), self.play_button,
              tool('next', 'Next frame (→)', lambda: self.preview.step(1))],
             [self.reanalyze_button, self.export_button]))
         self.pages.addWidget(self.preview_page)
+
+    def _show_space(self, space):
+        """Which export space the 3D view shows; Save offers the same one."""
+        self.motion_view.set_space(space)
+        title, text = next((title, text) for value, title, text in SPACES if value == space)
+        self.space_button.setText(title)
+        self.space_button.setIcon(theme.icon(SPACE_ICONS[space]))
+        self.space_button.setToolTip(f'Showing {title}: {text} Click to compare with '
+                                     f"{'Camera' if space == 'global' else 'Global'}.")
+
+    def _load_meshes(self):
+        """Spaces saved as FBX show that file's SOMA mesh in 3D; the others stay skeletons."""
+        variant = postprocess_cache.folder(self.job) if self.preview_postprocess else self.job / 'gem'
+        for space in ('global', 'camera'):
+            self.motion_view.set_mesh(space, variant / f'rig-{space}' / 'soma-rig.npz')
 
     def _set_speed(self, value):
         self.preview.set_speed(value)
@@ -1532,7 +1563,12 @@ class MocapWindow(QMainWindow):
         variant = postprocess_cache.folder(self.job) if enabled else self.job
         metadata = json.loads((variant / 'inference.json').read_text(encoding='utf-8'))
         self.preview.load(self.source, variant / 'preview.npz' if enabled else preview_file(record), metadata)
+        self.motion_view.load(self.preview.joints, self.preview.source_size)
+        # Results analysed before the 3D preview existed show the video alone.
+        self.motion_view.setVisible(len(self.preview.joints) == 2)
+        self.space_button.setVisible(len(self.preview.joints) == 2)
         self.preview_postprocess = enabled
+        self._load_meshes()
         self._sync_postprocess_toggle()
         self.postprocess_toggle.setVisible(is_gem)
         self.export_button.setVisible(is_gem)
@@ -1609,7 +1645,7 @@ class MocapWindow(QMainWindow):
         times = self.preview.timestamps
         summary = (f'{len(times):,} frames · {times[-1] - times[0]:.1f} s · '
                    f"GEM-X refinement {'on' if self.preview_postprocess else 'off'}")
-        dialog = ExportDialog(self, default, 'global', summary)  # always offer Global first
+        dialog = ExportDialog(self, default, self.motion_view.space, summary)  # Global unless 3D was switched to Camera
         if dialog.exec():
             self.start_export(dialog.path(), dialog.space())
 
@@ -1684,6 +1720,8 @@ class MocapWindow(QMainWindow):
         self._update_record(state='ready', error='', last_export=str(self.destination), export_space=self.chosen_space,
                             last_export_postprocess=self.chosen_postprocess)
         self.history.set_default_export_space(self.chosen_space)
+        self._load_meshes()
+        self._show_space(self.chosen_space)  # land on the mesh just saved
         self._finish_timing(True)
         self._idle()
         correction = 'refinement on' if self.chosen_postprocess else 'refinement off'

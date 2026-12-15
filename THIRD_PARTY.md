@@ -71,7 +71,7 @@ Inference loads these local resources without a network download.
 
 New desktop jobs now use the same pinned official GEM-X model with `postproc=False`.
 GEM's required SAM image-feature encoder remains part of its upstream architecture;
-the UI preview is the projection of GEM's own SOMA joints, not the preceding detector output.
+the UI preview is the projection of GEM's own SOMA joints, not the preceding detector output. Its 3D view, beside the video, shows those same joints in the Global or Camera export space; a saved space shows the saved rig's SOMA skin as a simplified low-poly mesh.
 Global and camera outputs are selectable. The initial default is global; subsequent selections are saved per job and as the new-job preference.
 Neither export path adds foot-contact IK, trajectory correction, temporal filtering or retargeting.
 The 77-joint SOMA skeleton includes one additional dummy Root node in the native FBX. Its bones are renamed to Mixamo-style names (SOMA `LeftLeg` → `LeftUpLeg`, `LeftShin` → `LeftLeg`, finger metacarpals → `HandMeta1-4`) so Unity's Humanoid rig maps them automatically; joint positions and skin are unchanged.

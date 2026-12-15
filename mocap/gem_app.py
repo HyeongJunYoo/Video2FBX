@@ -170,31 +170,38 @@ def project_preview(job, *, postprocess=False):
         raise ValueError("The selected refinement setting doesn't match the preview.")
     if postprocess and pred.get('comparison_options', {}).get('postprocess_method') != 'gem-x-official-contact':
         raise ValueError("Couldn't verify the GEM-X refinement result.")
-    params = pred['body_params_incam']
-    if len(params['global_orient']) != len(times):
+    spaces = {'camera': pred['body_params_incam'], 'global': pred['body_params_global']}
+    if any(len(params['global_orient']) != len(times) for params in spaces.values()):
         raise ValueError("The GEM-X result's frame count doesn't match the input.")
     layer = SOMALayer(data_root=GEM / 'inputs/soma_assets', low_lod=False, device='cuda',
                       identity_model_type='mhr', mode='warp', output_unit=Unit.METERS)
-    scale = params['scale_params'].mean(dim=0, keepdim=True).cuda()
-    projected = []
+    projected, joints, done, total = [], {space: [] for space in spaces}, 0, 2 * len(times)
     with torch.inference_mode():
-        layer.prepare_identity(params['identity_coeffs'].mean(dim=0, keepdim=True).cuda(), scale[:, 1:],
-                               repose_to_bind_pose=False, global_scale=scale[:, :1])
-        event('progress', frames=0, total=len(times), seconds=0, duration=0, cached=0)
-        for start in range(0, len(times), 8):
-            stop = min(start + 8, len(times))
-            rotations = torch.cat((params['global_orient'][start:stop, None],
-                                  params['body_pose'][start:stop].reshape(-1, 76, 3)), dim=1).cuda()
-            result = layer.pose(rotations, transl=params['transl'][start:stop].cuda(), apply_correctives=False)
-            joints = result['joints']
-            points = perspective_projection(joints, pred['K_fullimg'][start:stop].cuda())
-            points[joints[..., 2] <= 1e-5] = float('nan')
-            projected.append(points.cpu().numpy())
-            if stop % 160 == 0 or stop == len(times):
-                event('progress', frames=stop, total=len(times), seconds=0, duration=0)
+        event('progress', frames=0, total=total, seconds=0, duration=0, cached=0)
+        for space, params in spaces.items():
+            # Same identity and pose evaluation as export_rig, so the 3D view shows the FBX's joints.
+            scale = params['scale_params'].mean(dim=0, keepdim=True).cuda()
+            layer.prepare_identity(params['identity_coeffs'].mean(dim=0, keepdim=True).cuda(), scale[:, 1:],
+                                   repose_to_bind_pose=False, global_scale=scale[:, :1])
+            for start in range(0, len(times), 8):
+                stop = min(start + 8, len(times))
+                rotations = torch.cat((params['global_orient'][start:stop, None],
+                                      params['body_pose'][start:stop].reshape(-1, 76, 3)), dim=1).cuda()
+                result = layer.pose(rotations, transl=params['transl'][start:stop].cuda(), apply_correctives=False)
+                joints[space].append(result['joints'].cpu().numpy())
+                if space == 'camera':
+                    points = perspective_projection(result['joints'], pred['K_fullimg'][start:stop].cuda())
+                    points[result['joints'][..., 2] <= 1e-5] = float('nan')
+                    projected.append(points.cpu().numpy())
+                done += stop - start
+                if done % 160 == 0 or done == total:
+                    event('progress', frames=done, total=total, seconds=0, duration=0)
     validate_source(job)
+    # Camera coordinates are Y-down/Z-forward; flip to Y-up exactly as export_rig does.
     save_npz(destination / 'preview.npz', pred_keypoints_2d=np.concatenate(projected), timestamps=times,
-             video_timestamps=metadata['_source_times'], fps=30.)
+             video_timestamps=metadata['_source_times'], fps=30.,
+             joints_camera=(np.concatenate(joints['camera']) * [1, -1, -1]).astype(np.float32),
+             joints_global=np.concatenate(joints['global']).astype(np.float32))
     # Publish the completion metadata only after the actual model result and
     # matching projection are ready; intermediate stages are never previewed.
     result = {key: value for key, value in metadata.items() if not key.startswith('_')}
