@@ -223,9 +223,13 @@ class MotionView(QWidget):
         order = np.argsort(-depth[faces[keep]].mean(1))
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)  # no hairline seams between faces
         painter.setPen(Qt.PenStyle.NoPen)
-        for corners, shade in zip(screen[faces[keep][order]].tolist(), level[order].tolist()):
-            painter.setBrush(self.shades[shade])
-            painter.drawPolygon(QPolygonF([QPointF(*corner) for corner in corners]))
+        # One QPointF per vertex shared by its faces: building points per face cost more than filling them.
+        corners, brush = [QPointF(x, y) for x, y in screen.tolist()], None
+        for (i, j, k), shade in zip(faces[keep][order].tolist(), level[order].tolist()):
+            if shade != brush:
+                painter.setBrush(self.shades[shade])
+                brush = shade
+            painter.drawConvexPolygon([corners[i], corners[j], corners[k]])
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
     def mousePressEvent(self, event):
