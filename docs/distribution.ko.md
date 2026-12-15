@@ -57,7 +57,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File launcher/Start-Mocap.ps1 -Pr
 현재 소스와 검증된 외부 코드·모델이 준비된 개발 환경에서:
 
 ```powershell
-.venv/Scripts/python.exe scripts/build_distribution.py --version 0.3.1
+.venv/Scripts/python.exe scripts/build_distribution.py --version 0.3.2
 ```
 
 결과는 `dist/`의 ZIP, `.zip.sha256`, `latest-build.json`입니다.
