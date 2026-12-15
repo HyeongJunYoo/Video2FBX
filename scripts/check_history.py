@@ -136,6 +136,17 @@ def main():
         assert content_hash(first / 'raw.npz') == raw_digest
         checks.append('missing source blocks preview; content-verified relink rejects different file and restores moved original')
 
+        # A job started from the result (saving, refinement) keeps that screen behind the progress.
+        assert window.pages.currentWidget() is window.preview_page
+        window._busy('Saving test')
+        shown = window.progress_view
+        assert window.pages.currentWidget() is window.progress_page
+        assert not shown.candidates and shown.current == -1
+        assert not shown.image.isNull() and shown.image.size() == window.views.grab().size()
+        window._idle()
+        assert window.pages.currentWidget() is window.preview_page
+        checks.append('saving from the result keeps the result frame behind the progress, not the person picker')
+
         output = test_root / 'retired-sam-export.fbx'
         window.start_export(output)
         assert window.process is None and not output.exists()

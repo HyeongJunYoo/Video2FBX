@@ -494,6 +494,7 @@ class RangePlayer(QWidget):
         if not len(self.times):
             return
         self.overview.selected = self.selection
+        self.preview.play_span = self.selection  # play runs between the flags
         self.overview.marked = (self.start_explicit, self.end_explicit)
         self.overview.update()
         self.reset_button.setEnabled(self.start_explicit or self.end_explicit)

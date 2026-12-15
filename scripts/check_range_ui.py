@@ -116,6 +116,18 @@ def main():
         drag(flag(player.selection[1], -1), flag(60, -1))
         wait(lambda: player.preview.index == 59 and not player.preview.image.isNull())
         assert player.selection == (30, 60) and player.end_explicit and np.array_equal(pixels(player.preview.image), expected[59])
+        # Play stays between the flags: from before the start it begins at the start and stops at the end.
+        player.seek(10); wait(lambda: player.preview.index == 10)
+        shown = []
+        record = lambda index: shown.append(index)
+        player.preview.frameChanged.connect(record)
+        player.preview.set_speed(2.)
+        player.preview.toggle()
+        wait(lambda: not player.preview.playing)
+        wait(lambda: player.preview.index == 59)
+        player.preview.frameChanged.disconnect(record)
+        player.preview.set_speed(1.)
+        assert shown and min(shown) >= 30 and max(shown) == 59, (shown[:3], shown[-3:])
         drag(flag(30, 1), flag(100, 1))  # the start stops two frames before the end
         assert player.selection == (58, 60)
         player.reset_selection()
@@ -220,12 +232,12 @@ def main():
         wait(lambda: player.preview.index in (41, 62))
         assert 'Outside the selected range' in player.playback_label.text()
         assert not player._mark_enabled() and player.selection == (55, 61)
-        player.seek(60); wait(lambda: player.preview.index == 60)
+        player.seek(57); wait(lambda: player.preview.index == 57)
         player.preview.set_speed(.25)
         player.preview.toggle()
         wait(lambda: not player.preview.playing)
-        wait(lambda: player.preview.index == 61)
-        assert player.preview.index < 62
+        wait(lambda: player.preview.index == 60)  # the end flag, not the interval's end (61)
+        assert player.preview.index == player.selection[1] - 1
         window.grab().save(str(folder / 'four-interval-review.png'))
         window._save_drafts()
         window.close()

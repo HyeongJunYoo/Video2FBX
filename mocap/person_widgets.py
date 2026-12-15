@@ -65,6 +65,11 @@ class PersonCanvas(QWidget):
         self.current = self.hover = -1
         self.update()
 
+    def set_image(self, image):
+        """A plain frame with no people to pick."""
+        self.clear()
+        self.image = image
+
     def area(self):
         if self.image.isNull():
             return QRectF()

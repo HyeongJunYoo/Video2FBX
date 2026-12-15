@@ -156,6 +156,7 @@ class VideoPreview(QWidget):
         self.sides = SIDES['body']
         self.playing = False
         self.bounds = (0, 0)
+        self.play_span = None  # (start, end) that play stays inside; seeking still covers `bounds`
         self.tracking_boxes = None
         self.tracking_states = None
         self.tracking_style = 'box'
@@ -236,6 +237,7 @@ class VideoPreview(QWidget):
         self.mask = QImage()
         self.tracking_boxes = self.tracking_states = None
         self.bounds = (0, 0)
+        self.play_span = None
         self.points = np.empty((0, 70, 2))
         self.timestamps = np.empty(0)
         self.joints = {}
@@ -255,13 +257,19 @@ class VideoPreview(QWidget):
         self.pause()
         self.seek(max(self.requested, 0) + delta)
 
+    def _play_range(self):
+        low, high = self.bounds
+        if self.play_span is not None:
+            low, high = max(low, self.play_span[0]), min(high, self.play_span[1])
+        return (low, high) if low < high else self.bounds
+
     def toggle(self):
         if self.playing:
             self.pause()
         elif len(self.timestamps):
-            low, high = self.bounds
-            start = max(self.requested, low)
-            if start >= high - 1:
+            low, high = self._play_range()
+            start = self.requested
+            if not low <= start < high - 1:  # outside the span or on its last frame: play it from the start
                 start = low
                 self.seek(low)
             self.anchor = float(self.timestamps[start])
@@ -284,8 +292,9 @@ class VideoPreview(QWidget):
 
     def _tick(self):
         current = self.anchor + self.clock.elapsed() / 1000 * self.speed
-        self.seek(np.searchsorted(self.timestamps, current, side='right') - 1)
-        if current >= self.timestamps[self.bounds[1] - 1]:
+        high = self._play_range()[1]
+        self.seek(min(np.searchsorted(self.timestamps, current, side='right') - 1, high - 1))
+        if current >= self.timestamps[high - 1]:
             self.pause()
 
     def _display(self, index, image, mask=QImage()):

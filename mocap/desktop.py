@@ -981,7 +981,13 @@ class MocapWindow(QMainWindow):
         self.progress.setToolTip('\n'.join(['Cancel'] + stages))
 
     def _show_progress_frame(self):
-        """Dimmed candidate frame with the chosen person while a job runs."""
+        """Dimmed frame while a job runs: the result screen as last seen for jobs started from it
+        (saving, refinement), otherwise the candidate frame with the chosen person."""
+        if self.ready:
+            if self.pages.currentWidget() is self.preview_page:
+                self.progress_view.set_image(self.views.grab().toImage())
+            self._refresh_ambient()
+            return
         try:
             probe = read_json(self.job / 'person-candidates.json')
             self.progress_view.load(self.job / 'person-candidates.png', probe.get('candidates', []))
