@@ -37,7 +37,7 @@ Each stage runs in its own process, so GPU memory is released when the stage end
 1. **Input**: click **Open file** to choose an MP4 file, or enter a public YouTube URL or a direct MP4 URL.
 2. **Range**: drag the start and end flags on the timeline to set the part to analyze. Press **Next** to use the whole video.
 3. **Person**: click the person to analyze and press **Analyze**. If a tracking review appears, check the person and the range, then continue.
-4. **Preview**: when the analysis finishes, play the skeleton over the source video to check the motion.
+4. **Preview**: when the analysis finishes, play the skeleton over the source video to check the motion. The 3D view beside the video shows the joints the FBX will carry; switch between **Global** and **Camera** to compare. Once saved, a space shows its SOMA mesh.
 5. **Refinement**: optionally turn on **GEM-X refinement**. It reuses the existing analysis and cleans up movement and joints based on foot and hand contacts.
 6. **Save**: press **Save FBX** (Ctrl+S), then set the name, folder and coordinate space.
 
