@@ -244,6 +244,12 @@ def main():
     rec.pace(1)
     rec.hold(3)
     rec.stop()
+
+    rec.start('7-mesh')  # the saved space now plays as the SOMA mesh in the 3D view
+    rec.hold(.8)
+    rec.click(window.play_button)
+    rec.hold(4.5)
+    rec.stop()
     window.close()
     print('README_DEMO_DONE', out, flush=True)
 
