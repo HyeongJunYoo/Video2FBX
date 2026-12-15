@@ -39,6 +39,7 @@ Full texts are in the release ZIP's `licenses/` folder (`SAM-LICENSE.txt`, `DINO
 | Plain-DETR (inside bundled DINOv3 source, `eval/detection`) | https://github.com/impiga/Plain-DETR | MIT, `licenses/Plain-DETR-LICENSE.txt` |
 | Pretendard 1.3.9 (`mocap/fonts/PretendardVariable.ttf`, app UI font) | https://github.com/orioncactus/pretendard/releases/tag/v1.3.9 | SIL Open Font License 1.1, `mocap/fonts/OFL.txt`; copy in `licenses/Pretendard-OFL.txt` |
 | Example video | https://github.com/davidpagnon/Sports2D/blob/main/Sports2D/Demo/demo.mp4 | Not redistributed (git-ignored); used locally by verification scripts under `samples/`. Repository BSD-3-Clause notice saved in `samples/Sports2D-LICENSE` |
+| README demo footage | https://www.pexels.com/video/men-doing-jumping-jacks-at-the-gym-6326725/ | "Men Doing Jumping Jacks at the Gym" by Pavel Danilyuk, Pexels License (free use and modification, no attribution required). Only screen recordings of the app (`docs/media/*.webp`) are in the repository; the source video is not redistributed |
 
 SAM checkpoint SHA256 verified against the original Meta model metadata:
 `b5a2f9d305dd02626b967aa2e86021fba07065df66ce7a7e00ffb9664f150abf`.

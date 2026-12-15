@@ -36,12 +36,32 @@ GEM-X 분석과 DAM4SAM 인물 추적은 `.deps/gem-python`의 Python·CUDA 패�
 
 앱 화면은 영어로 표시됩니다.
 
-1. **영상 입력**: **Open file**로 MP4 파일을 선택하거나 공개 YouTube / MP4 직접 URL을 입력합니다.
-2. **구간 선택**: 타임라인의 시작·끝 깃발을 끌어 분석할 범위를 정합니다. 영상 전체를 쓰려면 **Next**를 누릅니다.
+1. **영상 입력**: MP4를 창에 끌어다 놓거나 **Open file**로 선택하거나, 공개 YouTube / MP4 직접 URL을 입력합니다.
+
+   ![MP4를 창에 끌어다 놓기](docs/media/1-input.webp)
+
+2. **구간 선택**: 타임라인의 시작·끝 깃발을 끌어 분석할 범위를 정합니다. 재생하면 깃발 사이만 재생되어 구간을 확인할 수 있습니다. **Next**를 누르면 다음 단계로 넘어가며, 깃발을 옮기지 않으면 영상 전체를 씁니다.
+
+   ![시작·끝 깃발을 끌고 구간 재생](docs/media/2-range.webp)
+
 3. **인물 선택**: 분석할 사람을 클릭하고 **Analyze**를 누릅니다. 추적 확인 화면이 나오면 대상과 구간을 확인하고 진행합니다.
-4. **미리보기**: 분석 완료 후 원본 영상 위 뼈대를 재생해 움직임을 확인합니다. 영상 옆 3D 보기는 FBX에 저장될 관절을 보여주며, **Global**과 **Camera**를 바꿔 가며 비교할 수 있습니다. 저장한 위치 기준은 SOMA 메시로 보여줍니다.
-5. **보정 선택**: 필요하면 **GEM-X refinement**를 켭니다. 기존 분석 결과로 손·발 접촉 기반 이동·관절 보정을 적용합니다.
-6. **FBX 저장**: **Save FBX**(Ctrl+S)를 누르고 이름, 저장 위치, 위치 기준을 지정합니다.
+
+   ![왼쪽 사람 선택](docs/media/3-person.webp)
+
+4. **분석**: 로컬 PC에서 6단계로 분석하며 몇 분 걸립니다. 아래 영상은 빨리 감기입니다.
+
+   ![분석 진행 (빨리 감기)](docs/media/4-analyze.webp)
+
+5. **미리보기**: 원본 영상 위 뼈대를 재생해 움직임을 확인합니다. 영상 옆 3D 보기는 FBX에 저장될 관절을 보여주며, **Global**과 **Camera**를 바꿔 가며 비교할 수 있습니다. 저장한 위치 기준은 SOMA 메시로 보여줍니다.
+
+   ![결과 재생과 Global/Camera 전환](docs/media/5-preview.webp)
+
+6. **보정**: **GEM-X refinement**는 기본으로 켜져 있습니다. 손·발 접촉을 기준으로 이동과 관절을 보정하며, 끄고 비교할 수 있습니다.
+7. **FBX 저장**: **Save FBX**(Ctrl+S)를 누르고 이름, 저장 위치, 위치 기준을 지정합니다.
+
+   ![FBX 저장](docs/media/6-save.webp)
+
+데모 영상은 `scripts/record_readme_demo.py`로 녹화했으며, 원본은 Pavel Danilyuk의 ["Men Doing Jumping Jacks at the Gym"](https://www.pexels.com/video/men-doing-jumping-jacks-at-the-gym-6326725/)(Pexels License)입니다.
 
 위치 기준은 **Global**(공간 기준 이동, 최초 기본값)과 **Camera**(카메라 기준 이동) 중 선택합니다. Global은 긴 영상에서 위치가 조금씩 어긋날 수 있고, Camera는 깊이가 흔들릴 수 있습니다. 위치 기준은 FBX에만 적용되며, 영상 위 미리보기는 항상 카메라에 투영한 뼈대를 보여줍니다.
 

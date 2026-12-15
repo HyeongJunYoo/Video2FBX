@@ -34,12 +34,32 @@ Each stage runs in its own process, so GPU memory is released when the stage end
 
 ## Usage
 
-1. **Input**: click **Open file** to choose an MP4 file, or enter a public YouTube URL or a direct MP4 URL.
-2. **Range**: drag the start and end flags on the timeline to set the part to analyze. Press **Next** to use the whole video.
+1. **Input**: drop an MP4 onto the window, click **Open file**, or enter a public YouTube URL or a direct MP4 URL.
+
+   ![Dropping an MP4 onto the window](docs/media/1-input.webp)
+
+2. **Range**: drag the start and end flags on the timeline to set the part to analyze. Play stays between the flags so you can check the range. Press **Next** (without moving the flags, it uses the whole video).
+
+   ![Dragging the start and end flags, then playing the range](docs/media/2-range.webp)
+
 3. **Person**: click the person to analyze and press **Analyze**. If a tracking review appears, check the person and the range, then continue.
-4. **Preview**: when the analysis finishes, play the skeleton over the source video to check the motion. The 3D view beside the video shows the joints the FBX will carry; switch between **Global** and **Camera** to compare. Once saved, a space shows its SOMA mesh.
-5. **Refinement**: optionally turn on **GEM-X refinement**. It reuses the existing analysis and cleans up movement and joints based on foot and hand contacts.
-6. **Save**: press **Save FBX** (Ctrl+S), then set the name, folder and coordinate space.
+
+   ![Picking the person on the left](docs/media/3-person.webp)
+
+4. **Analysis**: the analysis runs locally in six stages and takes a few minutes. The clip below is sped up.
+
+   ![Analysis progress, sped up](docs/media/4-analyze.webp)
+
+5. **Preview**: play the skeleton over the source video to check the motion. The 3D view beside the video shows the joints the FBX will carry; switch between **Global** and **Camera** to compare. Once saved, a space shows its SOMA mesh.
+
+   ![Playing the result and switching between Global and Camera](docs/media/5-preview.webp)
+
+6. **Refinement**: **GEM-X refinement** is on by default. It cleans up movement and joints based on foot and hand contacts, and you can turn it off to compare.
+7. **Save**: press **Save FBX** (Ctrl+S), then set the name, folder and coordinate space.
+
+   ![Saving the FBX](docs/media/6-save.webp)
+
+The demo clips are recorded by `scripts/record_readme_demo.py` from ["Men Doing Jumping Jacks at the Gym"](https://www.pexels.com/video/men-doing-jumping-jacks-at-the-gym-6326725/) by Pavel Danilyuk (Pexels License).
 
 The coordinate space is either **Global** (motion through space, the default) or **Camera** (motion relative to the camera). Global may drift on long clips. Camera may jitter in depth. The space applies to the FBX only; the preview over the video always shows the skeleton projected onto the camera.
 
