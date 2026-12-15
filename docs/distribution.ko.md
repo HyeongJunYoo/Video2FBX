@@ -2,7 +2,7 @@
 
 전달할 파일: GitHub Releases의 `Video2FBX-<버전>-win-x64.zip` (빌드 결과는 `dist/` 아래).
 
-받는 사람은 ZIP 전체를 압축 해제하고 `Start Video2FBX.cmd` 또는 `Open-Mocap.cmd`를 더블클릭합니다.
+받는 사람은 ZIP 전체를 압축 해제하고 `Start Video2FBX.cmd`를 더블클릭합니다.
 별도의 Python·Git·uv·Node.js 설치는 필요하지 않습니다.
 첫 실행에는 인터넷이 필요하며, Python 실행 환경과 약 7.4GiB의 모델 파일, AI 패키지를 내려받습니다.
 준비한 뒤 로컬 MP4는 인터넷 없이 분석할 수 있습니다. YouTube 입력에는 인터넷이 필요합니다.
@@ -57,7 +57,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File launcher/Start-Mocap.ps1 -Pr
 현재 소스와 검증된 외부 코드·모델이 준비된 개발 환경에서:
 
 ```powershell
-.venv/Scripts/python.exe scripts/build_distribution.py --version 0.3.0
+.venv/Scripts/python.exe scripts/build_distribution.py --version 0.3.1
 ```
 
 결과는 `dist/`의 ZIP, `.zip.sha256`, `latest-build.json`입니다.

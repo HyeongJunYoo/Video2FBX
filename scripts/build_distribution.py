@@ -176,9 +176,9 @@ def build(version, output):
         "app": {"path": "payload/app.zip", "sha256": digest(payload), "bytes": payload.stat().st_size},
     }
     (folder / "bundle.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    for name in ("Open-Mocap.cmd", "Start Video2FBX.cmd"):
-        # ASCII body and CRLF work independently of the cmd.exe OEM codepage.
-        (folder / name).write_bytes((ROOT / "distribution/Open-Mocap.cmd").read_text().replace("\r\n", "\n").replace("\n", "\r\n").encode("ascii"))
+    # ASCII body and CRLF work independently of the cmd.exe OEM codepage.
+    launcher = (ROOT / "distribution/Start Video2FBX.cmd").read_text()
+    (folder / "Start Video2FBX.cmd").write_bytes(launcher.replace("\r\n", "\n").replace("\n", "\r\n").encode("ascii"))
     script = (ROOT / "distribution/Start-Mocap.ps1").read_text(encoding="utf-8-sig")
     (folder / "launcher/Start-Mocap.ps1").write_text(script, encoding="utf-8-sig")
     shutil.copyfile(ROOT / "distribution/prepare.py", folder / "launcher/prepare.py")

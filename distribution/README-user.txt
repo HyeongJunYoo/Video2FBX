@@ -2,7 +2,7 @@ Video2FBX
 An unofficial personal project, not affiliated with NVIDIA, Meta, or Autodesk. GEM-X, SAM, FBX, and other names are trademarks of their respective owners.
 
 1. Extract the entire ZIP into any folder.
-2. Double-click "Start Video2FBX.cmd" or "Open-Mocap.cmd".
+2. Double-click "Start Video2FBX.cmd".
 3. The first run downloads a Python runtime and the AI models.
    The app opens when setup is done. Later runs reuse the downloaded files.
    First setup asks you to accept the SAM 3D Body model license (licenses\SAM-LICENSE.txt).
