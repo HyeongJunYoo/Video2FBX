@@ -1,0 +1,8 @@
+GEM-X model weights (gem_soma.ckpt, vitpose.pth, scale_mean.pth, scale_comps.pth)
+Source: https://huggingface.co/nvidia/GEM-X (revision 5ccf5ca3746c3620aa4016114f069a5f6ae399cd)
+
+Licensed by NVIDIA Corporation under the NVIDIA Open Model License
+https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/
+
+The weights are downloaded directly from NVIDIA's repository on first run.
+This project does not redistribute them.

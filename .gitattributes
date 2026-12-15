@@ -1,0 +1,2 @@
+distribution/locks/*.txt -text
+distribution/licenses/*.txt -text

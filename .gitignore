@@ -1,0 +1,12 @@
+.deps/
+.venv/
+.cache/
+checkpoints/
+output/
+samples/
+__pycache__/
+*.pyc
+*.log
+archive/
+docs/superpowers/
+dist/
