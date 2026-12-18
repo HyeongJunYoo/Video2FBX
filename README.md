@@ -6,7 +6,7 @@ Video2FBX turns a person's movement in a video into an FBX animation for Unity, 
 
 ## Why I made this
 
-The animations I needed were unusual ones that you can't find in Mixamo or asset stores. Making them by hand takes a skilled animator, and motion-capture gear is expensive. So I built a tool that lets you film the movement yourself and turn the video into an animation.
+I made this at TwentyOz because I needed it for my work there. The animations I needed were unusual ones that you can't find in Mixamo or asset stores. Making them by hand takes a skilled animator, and motion-capture gear is expensive. So I built a tool that lets you film the movement yourself and turn the video into an animation.
 
 ## Get started
 
@@ -105,4 +105,4 @@ The AI models downloaded during setup keep their own licenses, and some are not 
 In particular, SAM 3D Body (SAM License) and DINOv3 (DINOv3 License) ban military, weapons and sanctioned uses, among other restrictions.
 See [THIRD_PARTY.md](THIRD_PARTY.md) for every component and its terms.
 
-This is an unofficial personal project, not affiliated with NVIDIA, Meta or Autodesk. GEM-X, SAM, FBX and other names are trademarks of their respective owners.
+Made at TwentyOz for in-house work. Not affiliated with NVIDIA, Meta or Autodesk. GEM-X, SAM, FBX and other names are trademarks of their respective owners.

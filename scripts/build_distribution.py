@@ -94,7 +94,7 @@ def source_files():
                 for p in path.relative_to(folder).parts
             ):
                 add(path)
-    for name in ("app.py", "LICENSE", "requirements.txt", "requirements-gem.txt", "THIRD_PARTY.md",
+    for name in ("app.py", "LICENSE", "NOTICE", "requirements.txt", "requirements-gem.txt", "THIRD_PARTY.md",
                  "scripts/export_soma_fbx.py", "docs/gem-official-postprocess.ko.md"):
         add(ROOT / name)
     tree("mocap")
