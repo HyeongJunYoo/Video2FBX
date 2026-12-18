@@ -1,5 +1,5 @@
 Video2FBX
-An unofficial personal project, not affiliated with NVIDIA, Meta, or Autodesk. GEM-X, SAM, FBX, and other names are trademarks of their respective owners.
+Made at TwentyOz for in-house work. Not affiliated with NVIDIA, Meta, or Autodesk. GEM-X, SAM, FBX, and other names are trademarks of their respective owners.
 
 1. Extract the entire ZIP into any folder.
 2. Double-click "Start Video2FBX.cmd".
